@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NAKATA – Administration</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a1a; --ink-light: #6b6b6b; --ink-muted: #a0a0a0;
+    --paper: #faf9f7; --paper-warm: #f2f0eb;
+    --red: #c94a2a; --red-light: #f5ede9; --gold: #b8952a;
+    --border: rgba(26,26,26,0.12); --border-strong: rgba(26,26,26,0.25);
+    --font-display: 'Shippori Mincho', serif; --font-body: 'DM Sans', sans-serif;
+    --radius: 4px; --radius-lg: 8px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-body); background: var(--paper); color: var(--ink); min-height: 100vh; }
+
+  /* LOGIN */
+  #login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--ink); }
+  .login-box { background: var(--paper); border-radius: var(--radius-lg); padding: 3rem 2.5rem; width: 100%; max-width: 380px; }
+  .login-logo { font-family: var(--font-display); font-size: 24px; font-weight: 700; letter-spacing: 0.06em; margin-bottom: 0.3rem; }
+  .login-sub { font-size: 12px; color: var(--ink-muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 2.5rem; }
+  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .field label { font-size: 12px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-light); }
+  .field input { font-family: var(--font-body); font-size: 14px; color: var(--ink); background: var(--paper-warm); border: 0.5px solid var(--border-strong); border-radius: var(--radius); padding: 10px 12px; outline: none; transition: border 0.15s; width: 100%; }
+  .field input:focus { border-color: var(--ink); background: #fff; }
+  .login-btn { width: 100%; padding: 13px; margin-top: 1rem; background: var(--ink); color: var(--paper); border: none; border-radius: var(--radius); cursor: pointer; font-family: var(--font-display); font-size: 15px; font-weight: 700; letter-spacing: 0.06em; transition: all 0.2s; }
+  .login-btn:hover { background: #333; }
+  .login-error { color: var(--red); font-size: 13px; margin-top: 10px; display: none; text-align: center; }
+
+  /* DASHBOARD */
+  #dashboard-screen { display: none; }
+  .topbar { position: sticky; top: 0; z-index: 50; background: rgba(250,249,247,0.95); backdrop-filter: blur(12px); border-bottom: 0.5px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; height: 60px; }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .topbar-logo { font-family: var(--font-display); font-size: 18px; font-weight: 700; letter-spacing: 0.06em; }
+  .topbar-badge { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; background: var(--red-light); color: var(--red); padding: 3px 8px; border-radius: 10px; font-weight: 500; }
+  .logout-btn { font-size: 12px; color: var(--ink-light); background: none; border: 0.5px solid var(--border); padding: 6px 14px; border-radius: var(--radius); cursor: pointer; transition: all 0.15s; }
+  .logout-btn:hover { border-color: var(--red); color: var(--red); }
+
+  .main { max-width: 960px; margin: 0 auto; padding: 2rem; }
+
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 2rem; }
+  .stat { background: #fff; border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.2rem; }
+  .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); margin-bottom: 6px; }
+  .stat-value { font-family: var(--font-display); font-size: 30px; font-weight: 700; line-height: 1; }
+  .stat-value.accent { color: var(--red); }
+
+  .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+  .section-title { font-family: var(--font-display); font-size: 16px; font-weight: 700; }
+  .week-nav { display: flex; align-items: center; gap: 10px; }
+  .week-nav-btn { width: 30px; height: 30px; border: 0.5px solid var(--border-strong); border-radius: var(--radius); background: none; cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center; transition: all 0.12s; }
+  .week-nav-btn:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .week-label { font-size: 13px; font-weight: 500; color: var(--ink-light); min-width: 160px; text-align: center; }
+
+  .week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 2rem; }
+  .day-card { border: 0.5px solid var(--border); border-radius: var(--radius); padding: 10px 6px; cursor: pointer; text-align: center; background: #fff; transition: all 0.12s; }
+  .day-card:hover { border-color: var(--ink-light); }
+  .day-card.today { border-color: var(--red); }
+  .day-card.selected { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .day-name { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.55; }
+  .day-num { font-family: var(--font-display); font-size: 22px; font-weight: 700; margin: 2px 0; }
+  .day-pill { font-size: 11px; font-weight: 500; background: var(--red-light); color: var(--red); border-radius: 10px; padding: 1px 7px; display: inline-block; }
+  .day-card.selected .day-pill { background: rgba(255,255,255,0.18); color: var(--paper); }
+  .day-pill.empty { background: transparent; color: transparent; pointer-events: none; }
+
+  .panel-head { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 0.8rem; border-bottom: 0.5px solid var(--border); margin-bottom: 1rem; }
+  .panel-title { font-family: var(--font-display); font-size: 16px; }
+  .panel-count { font-size: 12px; color: var(--ink-muted); }
+
+  .service-group { margin-bottom: 1.5rem; }
+  .service-group-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 500; color: var(--ink-muted); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .service-group-label::after { content: ''; flex: 1; height: 0.5px; background: var(--border); }
+
+  /* Capacité bar */
+  .slot-group { margin-bottom: 1rem; }
+  .slot-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .slot-time { font-family: var(--font-display); font-size: 15px; font-weight: 700; }
+  .slot-cap { font-size: 12px; color: var(--ink-light); }
+  .slot-bar-wrap { height: 4px; background: var(--paper-warm); border-radius: 2px; margin-bottom: 8px; overflow: hidden; }
+  .slot-bar { height: 100%; border-radius: 2px; background: var(--red); transition: width 0.3s; }
+  .slot-bar.ok { background: #4caf50; }
+  .slot-bar.almost { background: var(--gold); }
+
+  .resa-item { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; background: #fff; border: 0.5px solid var(--border); border-radius: var(--radius); padding: 10px 14px; margin-bottom: 5px; transition: border-color 0.12s; }
+  .resa-item:hover { border-color: var(--border-strong); }
+  .resa-name { font-size: 14px; font-weight: 500; }
+  .resa-meta { font-size: 12px; color: var(--ink-light); margin-top: 2px; }
+  .resa-guests-badge { font-size: 11px; font-weight: 500; background: var(--paper-warm); padding: 2px 8px; border-radius: 10px; color: var(--ink-light); }
+  .del-btn { background: none; border: none; cursor: pointer; color: var(--ink-muted); font-size: 14px; padding: 6px; border-radius: var(--radius); transition: all 0.12s; }
+  .del-btn:hover { color: var(--red); background: var(--red-light); }
+
+  .resa-empty { padding: 2rem; text-align: center; color: var(--ink-muted); font-size: 14px; background: #fff; border: 0.5px solid var(--border); border-radius: var(--radius-lg); }
+  .no-day { padding: 4rem; text-align: center; color: var(--ink-muted); font-size: 14px; }
+  .no-day span { font-family: var(--font-display); font-size: 2rem; display: block; margin-bottom: 0.5rem; opacity: 0.3; }
+
+  .spinner { text-align:center; padding: 2rem; color: var(--ink-muted); font-size: 13px; }
+
+  @media (max-width: 700px) {
+    .stats-row { grid-template-columns: 1fr 1fr; }
+    .week-grid { grid-template-columns: repeat(4,1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">NAKATA</div>
+    <div class="login-sub">Espace administration</div>
+    <div class="field"><label>Identifiant</label><input type="text" id="a-user" placeholder="identifiant" autocomplete="username"></div>
+    <div class="field"><label>Mot de passe</label><input type="password" id="a-pass" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div class="login-error" id="login-err">Identifiants incorrects.</div>
+    <button class="login-btn" onclick="doLogin()">Accéder au tableau de bord</button>
+  </div>
+</div>
+
+<div id="dashboard-screen">
+  <div class="topbar">
+    <div class="topbar-left">
+      <span class="topbar-logo">NAKATA</span>
+      <span class="topbar-badge">Admin</span>
+    </div>
+    <button class="logout-btn" onclick="doLogout()">Déconnexion</button>
+  </div>
+  <div class="main">
+    <div class="stats-row">
+      <div class="stat"><div class="stat-label">Réservations semaine</div><div class="stat-value accent" id="s-week">–</div></div>
+      <div class="stat"><div class="stat-label">Couverts semaine</div><div class="stat-value" id="s-covers">–</div></div>
+      <div class="stat"><div class="stat-label">Aujourd'hui</div><div class="stat-value" id="s-today">–</div></div>
+      <div class="stat"><div class="stat-label">Jour sélectionné</div><div class="stat-value" id="s-selected">–</div></div>
+    </div>
+    <div class="section-head">
+      <div class="section-title">Vue semaine</div>
+      <div class="week-nav">
+        <button class="week-nav-btn" onclick="changeWeek(-1)">&#8592;</button>
+        <span class="week-label" id="week-label"></span>
+        <button class="week-nav-btn" onclick="changeWeek(1)">&#8594;</button>
+      </div>
+    </div>
+    <div class="week-grid" id="week-grid"></div>
+    <div id="resa-panel"></div>
+  </div>
+</div>
+
+<script>
+  const SUPABASE_URL = 'https://bhyglytsfkjmqgucftdb.supabase.co';
+  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJoeWdseXRzZmtqbXFndWNmdGRiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyODA1MDgsImV4cCI6MjA5NTg1NjUwOH0.SOpv-WZPbTOEipZjISHAnQZTes9w9U7jUA5Pa8D5o2E';
+  const MAX_COVERS = 20;
+  const ADMIN_U = 'nakata', ADMIN_P = 'nakata2025';
+  const DAY_NAMES = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+
+  let weekOffset = 0, selectedDay = null;
+
+  async function sbFetch(path, opts = {}) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+      ...opts,
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json', ...(opts.headers || {}) }
+    });
+    if (!res.ok) throw new Error(await res.text());
+    return opts.method === 'DELETE' ? null : res.json();
+  }
+
+  function doLogin() {
+    const u = document.getElementById('a-user').value;
+    const p = document.getElementById('a-pass').value;
+    if (u === ADMIN_U && p === ADMIN_P) {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('dashboard-screen').style.display = 'block';
+      render();
+    } else {
+      document.getElementById('login-err').style.display = 'block';
+    }
+  }
+
+  function doLogout() {
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('dashboard-screen').style.display = 'none';
+    document.getElementById('a-user').value = '';
+    document.getElementById('a-pass').value = '';
+    document.getElementById('login-err').style.display = 'none';
+  }
+
+  function isoDate(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+
+  function getWeekDates(offset) {
+    const now = new Date(); const dow = now.getDay() || 7;
+    const mon = new Date(now); mon.setDate(now.getDate() - dow + 1 + offset * 7); mon.setHours(0,0,0,0);
+    return Array.from({length:7}, (_, i) => { const d = new Date(mon); d.setDate(mon.getDate()+i); return d; });
+  }
+
+  function changeWeek(dir) { weekOffset += dir; selectedDay = null; render(); }
+
+  async function render() {
+    const days = getWeekDates(weekOffset);
+    const weekISOs = days.map(d => isoDate(d));
+    const todayISO = isoDate(new Date());
+
+    // Week label
+    const fmt = d => d.toLocaleDateString('fr-FR', {day:'numeric', month:'short'});
+    document.getElementById('week-label').textContent = `${fmt(days[0])} – ${fmt(days[6])} ${days[6].getFullYear()}`;
+
+    // Fetch all reservations for the week
+    const from = weekISOs[0], to = weekISOs[6];
+    let weekResa = [];
+    try {
+      weekResa = await sbFetch(`reservations?date=gte.${from}&date=lte.${to}&order=date.asc,time.asc`);
+    } catch(e) { console.error(e); }
+
+    // Stats
+    const todayResa = weekResa.filter(r => r.date === todayISO);
+    const weekCovers = weekResa.reduce((s,r) => s + r.guests, 0);
+    document.getElementById('s-week').textContent = weekResa.length;
+    document.getElementById('s-covers').textContent = weekCovers;
+    document.getElementById('s-today').textContent = todayResa.length;
+    document.getElementById('s-selected').textContent = selectedDay
+      ? weekResa.filter(r => r.date === selectedDay).length : '–';
+
+    // Day grid
+    const grid = document.getElementById('week-grid'); grid.innerHTML = '';
+    days.forEach((d, i) => {
+      const iso = isoDate(d);
+      const count = weekResa.filter(r => r.date === iso).length;
+      const card = document.createElement('div');
+      card.className = 'day-card' + (iso === todayISO ? ' today' : '') + (iso === selectedDay ? ' selected' : '');
+      card.innerHTML = `<div class="day-name">${DAY_NAMES[i]}</div><div class="day-num">${d.getDate()}</div><div class="day-pill ${count === 0 ? 'empty' : ''}">${count > 0 ? count : '·'}</div>`;
+      card.onclick = () => { selectedDay = iso; render(); };
+      grid.appendChild(card);
+    });
+
+    // Panel
+    if (!selectedDay) {
+      document.getElementById('resa-panel').innerHTML = '<div class="no-day"><span>中</span>Cliquez sur un jour</div>';
+      return;
+    }
+    const dayResa = weekResa.filter(r => r.date === selectedDay);
+    const d = new Date(selectedDay + 'T12:00:00');
+    const dateStr = d.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+    const midi = dayResa.filter(r => r.service === 'midi');
+    const soir = dayResa.filter(r => r.service === 'soir');
+
+    let html = `<div class="panel-head"><div class="panel-title">${dateStr}</div><div class="panel-count">${dayResa.length} réservation${dayResa.length > 1 ? 's' : ''} · ${dayResa.reduce((s,r)=>s+r.guests,0)} couverts</div></div>`;
+
+    if (dayResa.length === 0) {
+      html += '<div class="resa-empty">Aucune réservation ce jour.</div>';
+    } else {
+      if (midi.length) html += renderServiceGroup('Déjeuner', midi, ['12h00','12h30','13h00','13h30','14h00','14h30']);
+      if (soir.length) html += renderServiceGroup('Dîner', soir, ['19h00','19h30','20h00','20h30','21h00','21h30']);
+    }
+    document.getElementById('resa-panel').innerHTML = html;
+  }
+
+  function renderServiceGroup(label, resaList, slots) {
+    // Group by slot
+    const bySlot = {};
+    resaList.forEach(r => { if (!bySlot[r.time]) bySlot[r.time] = []; bySlot[r.time].push(r); });
+
+    let html = `<div class="service-group"><div class="service-group-label">${label}</div>`;
+    slots.forEach(slot => {
+      if (!bySlot[slot]) return;
+      const slotResa = bySlot[slot];
+      const totalCovers = slotResa.reduce((s,r) => s+r.guests, 0);
+      const pct = Math.min(100, Math.round(totalCovers / MAX_COVERS * 100));
+      const barClass = pct >= 100 ? '' : pct >= 70 ? 'almost' : 'ok';
+      html += `<div class="slot-group">
+        <div class="slot-header">
+          <span class="slot-time">${slot}</span>
+          <span class="slot-cap">${totalCovers} / ${MAX_COVERS} couverts</span>
+        </div>
+        <div class="slot-bar-wrap"><div class="slot-bar ${barClass}" style="width:${pct}%"></div></div>`;
+      slotResa.forEach(r => {
+        html += `<div class="resa-item">
+          <div>
+            <div class="resa-name">${r.name}</div>
+            <div class="resa-meta">
+              <span class="resa-guests-badge">◉ ${r.guests} pers.</span>
+              ${r.phone ? ' · ' + r.phone : ''}
+              ${r.note ? '<br><em style="color:var(--ink-muted)">' + r.note + '</em>' : ''}
+            </div>
+          </div>
+          <button class="del-btn" onclick="deleteResa(${r.id})" title="Supprimer">✕</button>
+        </div>`;
+      });
+      html += '</div>';
+    });
+    html += '</div>';
+    return html;
+  }
+
+  async function deleteResa(id) {
+    if (!confirm('Supprimer cette réservation ?')) return;
+    try {
+      await sbFetch(`reservations?id=eq.${id}`, { method: 'DELETE' });
+      render();
+    } catch(e) { alert('Erreur lors de la suppression.'); console.error(e); }
+  }
+</script>
+</body>
+</html>
